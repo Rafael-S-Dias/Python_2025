@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exemplo de Sistema com Erros para Correção</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+        }
+        .app-container {
+            border: 3px solid #28a745;
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 900px;
+            margin: 20px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            background-color: #fff;
+            text-align: center;
+        }
+        .form-section {
+            margin-top: 20px;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 250px;
+            padding: 10px;
+            margin: 5px auto;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            border-radius: 8px;
+            transition: border-color 0.3s ease;
+            display: block;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: #28a745;
+            outline: none;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        button {
+            padding: 10px 20px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin: 10px 5px;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            filter: brightness(85%);
+        }
+        #sum-result {
+            margin-top: 10px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            min-height: 24px;
+            box-sizing: border-box;
+        }
+        #sum-result[style*="color: red"] {
+            border-color: red;
+            background-color: #ffe6e6;
+        }
+        #sum-result[style*="color: green"] {
+            border-color: #28a745;
+            background-color: #e6ffe6;
+        }
+
+        /* ---- Ajustes específicos da calculadora ---- */
+        .calculator input {
+            width: 220px; /* Aumentei para caber a mensagem inteira */
+            display: block;
+            margin: 5px auto;
+            text-align: center;
+        }
+        .calculator #sum-result {
+            width: 200px;
+            margin: 10px auto;
+            text-align: center;
+        }
+        /* Botões da calculadora */
+        .calculator button#btn-somar {
+            background-color: #28a745; /* manter verde */
+        }
+        .calculator button#btn-limpar {
+            background-color: red; /* vermelho */
+        }
+        /* Botão Gerar Relatório */
+        button#btn-relatorio {
+            background-color: red;
+        }
+    </style>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>Sistema de Correção de Erros(CORRIGIDOS)</h1>
+    <p>Este sistema contém erros intencionais para que você os corrija.</p>
+
+    <h2>Erro #1: Função de Cálculo</h2>
+    <div class="form-section calculator">
+        <h3>Calculadora de Soma</h3>
+        <label for="num1">Número 1:</label>
+        <input type="number" id="num1" placeholder="Digite o primeiro número" />
+
+        <label for="num2">Número 2:</label>
+        <input type="number" id="num2" placeholder="Digite o segundo número" />
+
+        <button type="button" id="btn-somar" onclick="somar()">Somar</button>
+        <button type="button" id="btn-limpar" onclick="limpar()">Limpar</button>
+
+        <div id="sum-result"></div>
+    </div>
+
+    <h2>Erro #2: Validação de Formulário</h2>
+    <div class="form-section">
+        <h3>Documentação da Manutenção</h3>
+        <form id="maintenance-form" onkeydown="jumpNext(event)">
+            <label for="date">Data da Manutenção:</label>
+            <input type="date" id="date" required />
+
+            <label for="maintenance-type">Tipo de Manutenção:</label>
+            <select id="maintenance-type" required>
+                <option value="">Selecione...</option>
+                <option value="Corretiva">Corretiva</option>
+                <option value="Preventiva">Preventiva</option>
+            </select>
+
+            <label for="description">Descrição da Manutenção:</label>
+            <textarea id="description" required></textarea>
+
+            <label for="responsible">Responsável:</label>
+            <input type="text" id="responsible" required />
+
+            <button type="button" id="btn-relatorio" onclick="generateReport()">Gerar Relatório</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const swalConfig = {
+        customClass: {
+            popup: 'swal-popup',
+            title: 'swal-title',
+            content: 'swal-content'
+        }
+    };
+
+    function showError(title, message) {
+        Swal.fire({ ...swalConfig, icon: 'error', title, text: message, confirmButtonColor: 'red' });
+    }
+
+    function showSuccess(message) {
+        Swal.fire({ ...swalConfig, icon: 'success', title: 'Sucesso!', text: message, confirmButtonColor: 'red' });
+    }
+
+    function showReport(reportHTML) {
+        Swal.fire({
+            ...swalConfig,
+            title: 'Relatório de Manutenção',
+            icon: 'info',
+            html: `<div style="text-align:center;">${reportHTML}</div>`,
+            confirmButtonText: 'Fechar',
+            confirmButtonColor: 'red'
+        });
+    }
+
+    function formatDateBR(dateString) {
+        const [year, month, day] = dateString.split('-');
+        return `${day}/${month}/${year}`;
+    }
+
+    function somar() {
+        const n1 = document.getElementById("num1").value;
+        const n2 = document.getElementById("num2").value;
+        const resultDiv = document.getElementById("sum-result");
+
+        if (n1 === "" || n2 === "") {
+            showError('Campos vazios', 'Por favor, preencha os dois números para realizar a soma.');
+            return;
+        }
+
+        const num1 = parseFloat(n1);
+        const num2 = parseFloat(n2);
+
+        if (isNaN(num1) || isNaN(num2)) {
+            showError('Valores inválidos', 'Por favor, digite valores numéricos válidos para realizar a soma.');
+            return;
+        }
+
+        const soma = num1 + num2;
+        resultDiv.style.color = "green";
+        resultDiv.textContent = "Resultado da soma: " + soma;
+        showSuccess(`A soma de ${num1} + ${num2} = ${soma}.`);
+    }
+
+    function limpar() {
+        document.getElementById("num1").value = "";
+        document.getElementById("num2").value = "";
+        const resultDiv = document.getElementById("sum-result");
+        resultDiv.textContent = "";
+        resultDiv.removeAttribute("style");
+    }
+
+    function jumpNext(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            const formElements = Array.from(document.querySelectorAll("#maintenance-form input, #maintenance-form select, #maintenance-form textarea"));
+            const index = formElements.indexOf(event.target);
+            if (index > -1 && index < formElements.length - 1) {
+                formElements[index + 1].focus();
+            }
+        }
+    }
+
+    function generateReport() {
+        const form = document.getElementById("maintenance-form");
+        const dateVal = form.date.value;
+        const typeVal = form['maintenance-type'].value;
+        const descVal = form.description.value.trim();
+        const respVal = form.responsible.value.trim();
+
+        if (!dateVal && !typeVal && !descVal && !respVal) {
+            showError('Formulário vazio', 'Por favor, preencha pelo menos um campo antes de gerar o relatório.');
+            return;
+        }
+        if (!dateVal) { showError('Data ausente', 'Por favor, informe a data da manutenção.'); return; }
+        if (!typeVal) { showError('Tipo de manutenção ausente', 'Selecione o tipo de manutenção.'); return; }
+        if (!descVal) { showError('Descrição ausente', 'Por favor, forneça uma descrição.'); return; }
+        if (!respVal) { showError('Responsável ausente', 'Informe o nome do responsável.'); return; }
+
+        const formattedDate = formatDateBR(dateVal);
+
+        // HTML centralizado com negrito antes dos dois pontos
+        const reportHTML = `
+            <p><strong>Data:</strong> ${formattedDate}</p>
+            <p><strong>Tipo de Manutenção:</strong> ${typeVal}</p>
+            <p><strong>Descrição:</strong> ${descVal}</p>
+            <p><strong>Responsável:</strong> ${respVal}</p>
+        `;
+
+        showReport(reportHTML);
+    }
+
+    // ---- Enter desce nos campos da calculadora ----
+    document.querySelectorAll(".calculator input").forEach((el, idx, arr) => {
+        el.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                if (idx < arr.length - 1) {
+                    arr[idx + 1].focus();
+                } else {
+                    document.querySelector(".calculator button#btn-somar").focus();
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
